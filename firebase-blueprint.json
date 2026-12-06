@@ -1,0 +1,263 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized KurCheck moderator/admin granted moderation rights for Rust clan submissions and edits.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email address.",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the administrator.",
+          "maxLength": 80
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID or bootstrap email of granting administrator.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "displayName", "grantedBy", "createdAt"]
+    },
+    "ClanSubmission": {
+      "title": "ClanSubmission",
+      "description": "Community-submitted Rust clan dossier with general info, screenshots, and video edits awaiting or holding admin approval.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Clan name.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "tag": {
+          "type": "string",
+          "description": "In-game clan tag.",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "region": {
+          "type": "string",
+          "description": "Primary competitive region (NA, EU, SEA, Global, AU).",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "rosterSize": {
+          "type": "string",
+          "description": "Typical active roster size range.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "primaryServers": {
+          "type": "array",
+          "description": "Primary Rust servers or networks the clan competes on (max 6)."
+        },
+        "playstyle": {
+          "type": "string",
+          "description": "Clan tactical focus (Main Zerg, Roam PvP, Online Raiders, Compound Builders).",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "description": "General clan overview, history, wipe style, and achievements.",
+          "minLength": 12,
+          "maxLength": 2000
+        },
+        "notableMembers": {
+          "type": "array",
+          "description": "Known roster aliases or leadership handles (max 12)."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "Approved or submitted screenshot URLs and captions (max 8)."
+        },
+        "videos": {
+          "type": "array",
+          "description": "Submitted video clips or montage edit URLs and titles (max 8)."
+        },
+        "discordUrl": {
+          "type": "string",
+          "description": "Optional public Discord invite or community link.",
+          "maxLength": 240
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Optional clan hub or wiki URL.",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation state controlled by administrators."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether admins highlighted this clan."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of submitter.",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name of submitter.",
+          "maxLength": 80
+        },
+        "reviewNote": {
+          "type": "string",
+          "description": "Optional moderator feedback note.",
+          "maxLength": 400
+        },
+        "reviewedBy": {
+          "type": "string",
+          "description": "Admin UID or empty string prior to moderation.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "name",
+        "tag",
+        "region",
+        "rosterSize",
+        "primaryServers",
+        "playstyle",
+        "summary",
+        "notableMembers",
+        "screenshots",
+        "videos",
+        "discordUrl",
+        "websiteUrl",
+        "status",
+        "featured",
+        "authorUid",
+        "authorName",
+        "reviewNote",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClanEditProposal": {
+      "title": "ClanEditProposal",
+      "description": "Proposed general info update, screenshot addition, or video edit submission attached to a clan profile pending admin review.",
+      "type": "object",
+      "properties": {
+        "targetClanId": {
+          "type": "string",
+          "description": "Identifier of the curated wiki clan or approved submission being edited.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetClanName": {
+          "type": "string",
+          "description": "Display name of the clan being updated.",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "editSummary": {
+          "type": "string",
+          "description": "Proposed lore, roster update, or wipe notes.",
+          "minLength": 8,
+          "maxLength": 1500
+        },
+        "proposedServers": {
+          "type": "array",
+          "description": "Additional servers to note on the clan profile (max 6)."
+        },
+        "screenshots": {
+          "type": "array",
+          "description": "New screenshot media items proposed for the clan (max 8)."
+        },
+        "videos": {
+          "type": "array",
+          "description": "New video clips or edits proposed for the clan (max 8)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation state."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of proposer.",
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name of proposer.",
+          "maxLength": 80
+        },
+        "reviewNote": {
+          "type": "string",
+          "description": "Moderator review note.",
+          "maxLength": 400
+        },
+        "reviewedBy": {
+          "type": "string",
+          "description": "Moderator UID or empty string.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "targetClanId",
+        "targetClanName",
+        "editSummary",
+        "proposedServers",
+        "screenshots",
+        "videos",
+        "status",
+        "authorUid",
+        "authorName",
+        "reviewNote",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized KurCheck admin accounts allowed to review and approve clan submissions."
+    },
+    "/clanSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ClanSubmission" },
+      "description": "Community Rust clan dossiers with general info, screenshots, and video edits."
+    },
+    "/clanEdits/{editId}": {
+      "schema": { "$ref": "#/entities/ClanEditProposal" },
+      "description": "Proposed clan info updates, screenshots, and video edits awaiting admin approval."
+    }
+  }
+}

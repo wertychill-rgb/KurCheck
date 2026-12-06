@@ -1,0 +1,365 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Read-only connection health check doc for SDK boot verification
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'wertychill@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && val.size() <= 240 && (
+        val.size() == 0 ||
+        val.matches('^https://[^\\s]+$')
+      );
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 64));
+    }
+
+    function isValidScreenshotList(arr) {
+      return arr is list &&
+        arr.size() <= 8 &&
+        (arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['url', 'caption']) &&
+          arr[0].keys().hasOnly(['url', 'caption']) &&
+          arr[0].url is string &&
+          arr[0].url.size() >= 8 &&
+          arr[0].url.size() <= 500 &&
+          arr[0].url.matches('^https://[^\\s]+$') &&
+          arr[0].caption is string &&
+          arr[0].caption.size() <= 120
+        ));
+    }
+
+    function isValidVideoList(arr) {
+      return arr is list &&
+        arr.size() <= 8 &&
+        (arr.size() == 0 || (
+          arr[0] is map &&
+          arr[0].keys().hasAll(['url', 'title', 'mediaType']) &&
+          arr[0].keys().hasOnly(['url', 'title', 'mediaType']) &&
+          arr[0].url is string &&
+          arr[0].url.size() >= 8 &&
+          arr[0].url.size() <= 500 &&
+          arr[0].url.matches('^https://[^\\s]+$') &&
+          arr[0].title is string &&
+          arr[0].title.size() <= 120 &&
+          arr[0].mediaType in ['video', 'edit']
+        ));
+    }
+
+    function hasClanSubmissionShape(data) {
+      return data.keys().hasAll([
+          'name',
+          'tag',
+          'region',
+          'rosterSize',
+          'primaryServers',
+          'playstyle',
+          'summary',
+          'notableMembers',
+          'screenshots',
+          'videos',
+          'discordUrl',
+          'websiteUrl',
+          'status',
+          'featured',
+          'authorUid',
+          'authorName',
+          'reviewNote',
+          'reviewedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'tag',
+          'region',
+          'rosterSize',
+          'primaryServers',
+          'playstyle',
+          'summary',
+          'notableMembers',
+          'screenshots',
+          'videos',
+          'discordUrl',
+          'websiteUrl',
+          'status',
+          'featured',
+          'authorUid',
+          'authorName',
+          'reviewNote',
+          'reviewedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.name, 2, 64) &&
+        isValidString(data.tag, 1, 12) &&
+        isValidString(data.region, 2, 24) &&
+        isValidString(data.rosterSize, 1, 32) &&
+        isValidStringList(data.primaryServers, 6) &&
+        isValidString(data.playstyle, 2, 40) &&
+        isValidString(data.summary, 12, 2000) &&
+        isValidStringList(data.notableMembers, 12) &&
+        isValidScreenshotList(data.screenshots) &&
+        isValidVideoList(data.videos) &&
+        isValidOptionalUrl(data.discordUrl) &&
+        isValidOptionalUrl(data.websiteUrl) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.featured is bool &&
+        isValidString(data.authorUid, 1, 128) &&
+        isValidString(data.authorName, 1, 80) &&
+        isValidString(data.reviewNote, 0, 400) &&
+        isValidString(data.reviewedBy, 0, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'displayName', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'grantedBy', 'createdAt']) &&
+        isValidString(data.email, 3, 200) &&
+        isValidString(data.displayName, 1, 80) &&
+        isValidString(data.grantedBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function hasClanEditShape(data) {
+      return data.keys().hasAll([
+          'targetClanId',
+          'targetClanName',
+          'editSummary',
+          'proposedServers',
+          'screenshots',
+          'videos',
+          'status',
+          'authorUid',
+          'authorName',
+          'reviewNote',
+          'reviewedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'targetClanId',
+          'targetClanName',
+          'editSummary',
+          'proposedServers',
+          'screenshots',
+          'videos',
+          'status',
+          'authorUid',
+          'authorName',
+          'reviewNote',
+          'reviewedBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.targetClanId, 1, 128) &&
+        isValidString(data.targetClanName, 2, 64) &&
+        isValidString(data.editSummary, 8, 1500) &&
+        isValidStringList(data.proposedServers, 6) &&
+        isValidScreenshotList(data.screenshots) &&
+        isValidVideoList(data.videos) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        isValidString(data.authorUid, 1, 128) &&
+        isValidString(data.authorName, 1, 80) &&
+        isValidString(data.reviewNote, 0, 400) &&
+        isValidString(data.reviewedBy, 0, 128) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Administrators registry (strict PII isolation + admin-only mutation)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminDoc(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(userId) &&
+        isValidAdminDoc(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName']);
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Community Rust clan dossiers
+    match /clanSubmissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (
+        existing().status == 'approved' ||
+        (isSignedIn() && (existing().authorUid == request.auth.uid || isAdmin()))
+      );
+
+      allow list: if existing().status == 'approved' ||
+        (isSignedIn() && (existing().authorUid == request.auth.uid || isAdmin()));
+
+      allow create: if isVerifiedUser() &&
+        isValidId(submissionId) &&
+        hasClanSubmissionShape(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            incoming().status == 'pending' &&
+            incoming().featured == false &&
+            incoming().reviewNote == '' &&
+            incoming().reviewedBy == ''
+          )
+        );
+
+      allow update: if isVerifiedUser() &&
+        isValidId(submissionId) &&
+        hasClanSubmissionShape(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'tag',
+              'region',
+              'rosterSize',
+              'primaryServers',
+              'playstyle',
+              'summary',
+              'notableMembers',
+              'screenshots',
+              'videos',
+              'discordUrl',
+              'websiteUrl',
+              'status',
+              'featured',
+              'reviewNote',
+              'reviewedBy',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            existing().authorUid == request.auth.uid &&
+            existing().status in ['pending', 'rejected'] &&
+            incoming().status == 'pending' &&
+            incoming().featured == existing().featured &&
+            incoming().reviewNote == '' &&
+            incoming().reviewedBy == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'tag',
+              'region',
+              'rosterSize',
+              'primaryServers',
+              'playstyle',
+              'summary',
+              'notableMembers',
+              'screenshots',
+              'videos',
+              'discordUrl',
+              'websiteUrl',
+              'status',
+              'reviewNote',
+              'reviewedBy',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(submissionId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().authorUid == request.auth.uid && existing().status != 'approved')
+      );
+    }
+
+    // Proposed updates / screenshots / video edits for existing clans
+    match /clanEdits/{editId} {
+      allow get: if isValidId(editId) &&
+        isSignedIn() &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(editId) &&
+        hasClanEditShape(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().reviewNote == '' &&
+        incoming().reviewedBy == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(editId) &&
+        hasClanEditShape(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'reviewNote',
+          'reviewedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(editId) && (
+        isAdmin() ||
+        (isVerifiedUser() && existing().authorUid == request.auth.uid && existing().status == 'pending')
+      );
+    }
+  }
+}

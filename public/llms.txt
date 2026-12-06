@@ -1,0 +1,38 @@
+# KurCheck AI
+
+> Cross-platform account forensics, OSINT lookup, and gaming telemetry workspace ("Trust Only Them").
+
+- **Official URL:** https://kurcheck.ai.studio
+- **Category:** Account Forensics, OSINT Auditing & Live Gaming / Esports Telemetry Web Application
+
+## Purpose
+
+KurCheck AI lets users audit public account profiles for authenticity, ban risk, origin clues, contacts, inventories, and social graph signals across gaming and social platforms, alongside live game server browsers, Rust clan intelligence, and CS2 Major tournament tracking.
+
+## Supported Platforms & Core Tools
+
+### Multi-Platform Account Forensics
+- **Steam:** SteamID64 and vanity URL lookups, Steam OpenID self-audit sign-in, VAC/game ban checks, playtime velocity, hours and game lists, CS2/Rust/TF2/Dota 2 inventory inspection, OG rarity valuation, and friends network analysis.
+- **Roblox:** Username and user ID lookups, avatar and badge inspection, favorited experiences, Limiteds/RAP tracking, equipped items, and group memberships.
+- **Telegram, Discord, Instagram & Facebook:** Handle, user ID, Snowflake ID, or profile URL lookups with proxied profile photos, verification and origin indicators, public posts, contacts, community groups, Discord decorations/Clan tags, and Fragment TON gifts.
+- **Compare & History:** Local lookup history with side-by-side profile comparison.
+- **KurCheck AI Analyst:** Built-in Gemini forensic analyst drawer grounded in the active inspected profile dossier.
+
+### Gaming, Server & Esports Intelligence
+- **Rust Clans & Raid Calculator:** Community Rust clan directory sourced from Rust Wiki and user submissions (with AI Polish, AI History Research, server picker, and admin moderation), plus an explosive/sulfur Raid Cost Calculator.
+- **Rust Servers:** Live Official, Community, and Modded server browser with active player rosters, Facepunch streamer-mode detection, and 24-hour population heatmaps.
+- **CS2 Servers:** Live Competitive, Community, and Modded Counter-Strike 2 server browser and active player rosters.
+- **CS2 Tournaments & Majors:** Live BLAST.tv telemetry for CS2 Majors and S-tier events featuring tournament brackets, computed standings tables, official broadcast watch links, and team/player rosters.
+- **Roblox Servers:** Live experience browser and public server shard heatmaps.
+
+## How Users Use KurCheck AI
+
+1. Choose **Auto Detect** or select a target platform (`Steam`, `Roblox`, `Telegram`, `Discord`, `Instagram`, `Facebook`) in the top search bar, enter a handle, ID, or profile URL, and click **Inspect Account** (or sign in via **Login with Steam** for a self-audit).
+2. Review risk scores, games, inventories, contacts, posts, and side-by-side comparisons in the left navigation tabs, or open **AI Analyst** for a dossier-grounded summary.
+3. Switch directly to **Rust Clans**, **Rust Servers**, **CS2 Servers**, **CS2 Tournaments**, or **Roblox Servers** in the sidebar to browse live servers, clans, raid costs, and tournament brackets.
+
+## Public Discovery Endpoints
+- Main App: https://kurcheck.ai.studio/
+- Robots Policy: https://kurcheck.ai.studio/robots.txt
+- XML Sitemap: https://kurcheck.ai.studio/sitemap.xml
+- AI Summary: https://kurcheck.ai.studio/llms.txt

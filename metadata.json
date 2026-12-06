@@ -1,0 +1,8 @@
+{
+  "name": "KurCheck",
+  "description": "Mac/Windows-style Steam and Roblox account forensics, cheater risk detection, OG rarity valuation, and built-in AI analyst workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
